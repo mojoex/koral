@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="KubernetesClient" Version="17.0.4" />
+    <PackageReference Include="MudBlazor" Version="8.10.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Koral.Common\Koral.Common.csproj" />
+    <ProjectReference Include="..\Koral.DAL\Koral.DAL.csproj" />
+    <ProjectReference Include="..\Koral.k8s\Koral.Kubernetes.csproj" />
+  </ItemGroup>
+
+</Project>

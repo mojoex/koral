@@ -1,0 +1,84 @@
+﻿@using Koral.DAL.Models
+@using Koral.Web.Components.Kubernetes
+@inject Koral.DAL.LiteDbService LiteDb
+
+@page "/"
+
+<PageTitle>Dashboard</PageTitle>
+
+<MudGrid Class="pa-4">
+    @* Target cluster *@
+    <MudItem xs="12">
+        <MudStack Row AlignItems="AlignItems.Center" Justify="Justify.FlexStart">
+            <MudSelect Value="selectedCluster" ValueChanged="@((ClusterConfig value) => ConnectCluster(value))" ToStringFunc="cluster => cluster?.Name" Label="Target Cluster" Variant="Variant.Outlined" FitContent Dense>
+                @foreach (var cluster in clusters)
+                {
+                    <MudSelectItem Value="cluster">@cluster.Name</MudSelectItem>
+                }
+            </MudSelect>
+            <MudChip T="string" Color="@(selectedCluster?.Client == null ? Color.Info : Color.Success)" Variant="Variant.Text">@(selectedCluster?.Client == null ? "Disconnected" : "Connected")</MudChip>
+        </MudStack>
+    </MudItem>
+
+    @* Pods and pod selection *@
+    <MudItem xs="6">
+        <MudPaper Elevation="2" Class="pa-4" Style="min-height: 200px;">
+            <Pods Client="selectedCluster?.Client" />
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="6">
+        <MudPaper Elevation="2" Class="pa-4" Style="height: 100%;"></MudPaper>
+    </MudItem>
+
+    @* Other components *@
+    <MudItem xs="12">
+        <MudPaper Elevation="2" Class="pa-4" Style="height: 200px;"></MudPaper>
+    </MudItem>
+    <MudItem xs="12">
+        <MudPaper Elevation="2" Class="pa-4" Style="height: 200px;"></MudPaper>
+    </MudItem>
+    <MudItem xs="12">
+        <MudGrid>
+            <MudItem xs="12">
+                <MudPaper Elevation="2" Class="pa-4" Style="height: 200px;"></MudPaper>
+            </MudItem>
+            <MudItem xs="12">
+                <MudPaper Elevation="2" Class="pa-4" Style="height: 200px;"></MudPaper>
+            </MudItem>
+        </MudGrid>
+    </MudItem>
+    <MudItem xs="12">
+        <MudPaper Elevation="2" Class="pa-4" Style="height: 100%"></MudPaper>
+    </MudItem>
+    <MudItem xs="12">
+        <MudPaper Elevation="2" Class="pa-4" Style="height: 200px;"></MudPaper>
+    </MudItem>
+    <MudItem xs="12">
+        <MudPaper Elevation="2" Class="pa-4" Style="height: 200px;"></MudPaper>
+    </MudItem>
+    <MudItem xs="12">
+        <MudPaper Elevation="2" Class="pa-4" Style="height: 200px;"></MudPaper>
+    </MudItem>
+</MudGrid>
+
+@code {
+    ClusterConfig? selectedCluster = null;
+    IEnumerable<ClusterConfig> clusters = [];
+
+    protected override void OnInitialized()
+    {
+        clusters = LiteDb.GetAll<ClusterConfig>("clusters");
+    }
+
+    private void ConnectCluster(ClusterConfig cluster)
+    {
+        selectedCluster = cluster;
+
+        if (selectedCluster?.Name == "Local Cluster")
+        {
+            selectedCluster.Client = KubernetesClientFactory.CreateClient();
+        }
+
+        StateHasChanged();
+    }
+}

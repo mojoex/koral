@@ -1,0 +1,152 @@
+﻿@using Koral.Common.Services
+@using Koral.DAL.Models
+@using Koral.Kubernetes
+@using k8s.Models
+
+@inject KubernetesStateService<V1Pod> State
+
+<MudTable Elevation="0" Bordered="false" T="V1Pod" Items="State.Items.Values" Hover Loading="@(!State.Items.Any())" LoadingProgressColor="Color.Info" Dense Filter="new Func<V1Pod, bool>(FilterFunc)" @bind-SelectedItem=State.SelectedItem OnRowClick="RowClickEvent">
+    <ToolBarContent>
+        <MudText Typo="Typo.h6">Pods</MudText>
+        <MudSpacer />
+        <MudTextField @bind-Value=searchString Placeholder="Search" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0"></MudTextField>
+    </ToolBarContent>
+    <ColGroup>
+        <col />
+        <col />
+        <col style="width: 10%;" />
+        <col />
+    </ColGroup>
+    <HeaderContent>
+        <MudTh>Name</MudTh>
+        <MudTh>Application</MudTh>
+        <MudTh>State</MudTh>
+        <MudTh>Last Update</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="Name">@context.Name()</MudTd>
+        <MudTd DataLabel="Application">@context.Metadata.Labels["app.kubernetes.io/name"]</MudTd>
+        <MudTd DataLabel="State">@GetPodStatus(context)</MudTd>
+        <MudTd DataLabel="Last Update">@context.Status.Conditions.OrderByDescending(x => x.LastTransitionTime)?.First().LastTransitionTime</MudTd>
+    </RowTemplate>
+    <PagerContent>
+        <MudTablePager />
+    </PagerContent>
+</MudTable>
+
+
+@code {
+    [Parameter] public required IKubernetes Client { get; set; }
+
+    CancellationTokenSource cts = new();
+
+    string? searchString;
+
+    private bool FilterFunc(V1Pod pod) => FilterFunc(pod, searchString);
+
+    private bool FilterFunc(V1Pod pod, string searchString)
+    {
+        if (string.IsNullOrWhiteSpace(searchString))
+        {
+            return true;
+        }
+
+        var searchLower = searchString.ToLowerInvariant();
+        return pod.Name().ToLowerInvariant().Contains(searchLower);
+    }
+
+    private void RowClickEvent(TableRowClickEventArgs<V1Pod> args)
+    {
+        State.SelectedItem = args.Item;
+        StateHasChanged();
+    }
+
+    protected override void OnInitialized()
+    {
+        _ = Task.Run(() => WatchPods(cts));
+        base.OnInitialized();
+    }
+
+    protected override void OnParametersSet()
+    {
+        _ = Task.Run(() => WatchPods(cts));
+        base.OnParametersSet();
+    }
+
+    private async Task WatchPods(CancellationTokenSource cts)
+    {
+        if (Client == null) return;
+
+        var listPods = await Client.CoreV1.ListNamespacedPodWithHttpMessagesAsync(
+            namespaceParameter: "default",
+            watch: true,
+            cancellationToken: cts.Token
+        );
+
+        State.Watchers.Add("pods", listPods.Watch<V1Pod, V1PodList>((type, pod) =>
+        {
+            InvokeAsync(() =>
+            {
+                if (pod != null)
+                {
+                    if (type == WatchEventType.Added)
+                    {
+                        State.Items.Add(pod.Name(), pod);
+                    }
+
+                    if (type == WatchEventType.Deleted)
+                    {
+                        State.Items.Remove(pod.Name());
+                    }
+
+                    if (type == WatchEventType.Modified)
+                    {
+                        State.Items[pod.Name()] = pod;
+                    }
+
+                    StateHasChanged();
+                }
+            });
+        }));
+    }
+
+    private string GetPodStatus(V1Pod pod)
+    {
+        if (pod == null)
+        {
+            return "N/A";
+        }
+
+        if (pod.Status.Conditions == null || !pod.Status.Conditions.Any())
+        {
+            return pod.Status.Phase;
+        }
+
+        var readyCondition = pod.Status.Conditions.FirstOrDefault(x => x.Type == "Ready");
+
+        if (readyCondition == null)
+        {
+            return "Pending";
+        }
+
+        if (readyCondition.Status == "False")
+        {
+            return readyCondition.Reason;
+        }
+
+        if (readyCondition.Status == "True")
+        {
+            return "Ready";
+        }
+
+        return "N/A";
+    }
+
+    public void Dispose()
+    {
+        cts.Cancel();
+        State.Watchers["pods"].Dispose();
+        State.Watchers.Remove("pods");
+        cts.Dispose();
+    }
+}

@@ -1,0 +1,43 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.11.35303.130
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Koral.Web", "Koral.Web\Koral.Web.csproj", "{0ECC73E9-FDEC-4B21-84DA-E9EB2D1516DD}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Koral.Kubernetes", "Koral.k8s\Koral.Kubernetes.csproj", "{F9F09F10-2A04-4AD5-B779-80FD0078EB23}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Koral.Common", "Koral.Common\Koral.Common.csproj", "{F8454CBA-F007-4580-8AC4-18A595061996}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Koral.DAL", "Koral.DAL\Koral.DAL.csproj", "{87CE2D5B-44DF-4A71-85B8-245C804A7EF1}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{0ECC73E9-FDEC-4B21-84DA-E9EB2D1516DD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0ECC73E9-FDEC-4B21-84DA-E9EB2D1516DD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0ECC73E9-FDEC-4B21-84DA-E9EB2D1516DD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0ECC73E9-FDEC-4B21-84DA-E9EB2D1516DD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F9F09F10-2A04-4AD5-B779-80FD0078EB23}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F9F09F10-2A04-4AD5-B779-80FD0078EB23}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F9F09F10-2A04-4AD5-B779-80FD0078EB23}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F9F09F10-2A04-4AD5-B779-80FD0078EB23}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F8454CBA-F007-4580-8AC4-18A595061996}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F8454CBA-F007-4580-8AC4-18A595061996}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F8454CBA-F007-4580-8AC4-18A595061996}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F8454CBA-F007-4580-8AC4-18A595061996}.Release|Any CPU.Build.0 = Release|Any CPU
+		{87CE2D5B-44DF-4A71-85B8-245C804A7EF1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{87CE2D5B-44DF-4A71-85B8-245C804A7EF1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{87CE2D5B-44DF-4A71-85B8-245C804A7EF1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{87CE2D5B-44DF-4A71-85B8-245C804A7EF1}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {DBCEFA12-C3DC-473D-BAE6-9AD191380CF6}
+	EndGlobalSection
+EndGlobal
